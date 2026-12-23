@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#E11D48" />
+<title>ChopBox Naija — Order Online</title>
+<style>
+/* ═══════════════════ BASE ═══════════════════ */
+:root{
+  --accent:#E11D48;
+  --ink:#111827;
+  --muted:#6B7280;
+  --soft:#9CA3AF;
+  --line:#E5E7EB;
+  --bg:#F9FAFB;
+}
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:110px;
+}
+button{font-family:inherit;}
+input,select,textarea{font-family:inherit;font-size:16px;} /* prevents iOS zoom */
+img{display:block;}
+.hidden{display:none !important;}
+
+/* ═══════════════════ HEADER ═══════════════════ */
+.header{
+  position:sticky;top:0;z-index:30;
+  background:rgba(255,255,255,.96);
+  -webkit-backdrop-filter:saturate(180%) blur(12px);
+  backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.wrap{max-width:640px;margin:0 auto;}
+.brand-row{display:flex;align-items:center;gap:12px;padding:12px 16px 8px;}
+.brand-logo{
+  width:40px;height:40px;border-radius:14px;background:var(--accent);color:#fff;
+  display:grid;place-items:center;font-weight:900;font-size:18px;flex:0 0 auto;
+}
+.brand-name{
+  font-weight:800;font-size:17px;line-height:1.2;margin:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.brand-tag{
+  font-size:11px;color:var(--muted);margin:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.search-wrap{position:relative;padding:0 16px 10px;}
+.search-ico{
+  position:absolute;left:28px;top:50%;transform:translateY(-50%);
+  font-size:14px;color:var(--soft);pointer-events:none;line-height:1;
+}
+.search{
+  width:100%;border:1px solid var(--line);background:#F3F4F6;
+  border-radius:16px;padding:11px 14px 11px 36px;font-size:14px;
+  outline:none;transition:border-color .15s,background .15s;
+}
+.search:focus{border-color:var(--accent);background:#fff;}
+
+/* category pills */
+.pills{
+  display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px;
+  scrollbar-width:none;-ms-overflow-style:none;
+}
+.pills::-webkit-scrollbar{display:none;}
+.pill{
+  flex:0 0 auto;border:1px solid var(--line);background:#fff;color:#4B5563;
+  font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;
+  cursor:pointer;white-space:nowrap;transition:all .15s;
+}
+.pill.on{background:var(--accent);color:#fff;border-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.12);}
+
+/* ═══════════════════ PRODUCT GRID ═══════════════════ */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:16px;}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr);}}
+
+.card{
+  background:#fff;border:1px solid #F1F2F4;border-radius:18px;overflow:hidden;
+  display:flex;flex-direction:column;
+  box-shadow:0 1px 3px rgba(0,0,0,.06);
+}
+.thumb{
+  position:relative;aspect-ratio:1/1;background:#F3F4F6;
+  display:grid;place-items:center;font-size:52px;line-height:1;
+}
+.thumb img{width:100%;height:100%;object-fit:cover;}
+.soldout{position:absolute;inset:0;background:rgba(255,255,255,.75);display:grid;place-items:center;}
+.soldout span{
+  font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);background:#fff;padding:5px 10px;border-radius:999px;
+}
+.card-body{padding:12px;display:flex;flex-direction:column;flex:1;}
+.p-name{
+  font-size:13px;font-weight:700;line-height:1.35;margin:0;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.p-desc{
+  font-size:11px;color:var(--muted);line-height:1.35;margin:6px 0 0;flex:1;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.p-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;}
+.p-price{font-size:15px;font-weight:800;white-space:nowrap;}
+.soldout-txt{font-size:10px;font-weight:800;color:#9CA3AF;text-transform:uppercase;letter-spacing:.05em;}
+
+.add-btn{
+  width:32px;height:32px;border-radius:999px;background:var(--accent);color:#fff;
+  border:0;font-size:19px;font-weight:700;line-height:1;cursor:pointer;
+  display:grid;place-items:center;transition:transform .1s;
+}
+.add-btn:active{transform:scale(.88);}
+.qty{display:flex;align-items:center;gap:6px;}
+.qty-btn{
+  width:28px;height:28px;border-radius:999px;border:0;font-size:16px;font-weight:700;
+  line-height:1;cursor:pointer;display:grid;place-items:center;
+  background:#F3F4F6;color:#374151;transition:transform .1s;
+}
+.qty-btn.plus{background:var(--accent);color:#fff;}
+.qty-btn:active{transform:scale(.88);}
+.qty-val{width:16px;text-align:center;font-size:13px;font-weight:800;}
+
+/* empty + footnote */
+.empty{padding:80px 16px;text-align:center;}
+.empty-emoji{font-size:44px;margin:0 0 12px;line-height:1;}
+.empty-title{font-weight:800;font-size:15px;color:#374151;margin:0;}
+.empty-sub{font-size:13px;color:var(--soft);margin:6px 0 0;}
+.footnote{text-align:center;font-size:11px;color:#D1D5DB;margin:32px 0 8px;}
+
+/* ═══════════════════ STICKY CART BAR ═══════════════════ */
+.cart-bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  padding:8px 16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));
+  transform:translateY(120%);transition:transform .3s cubic-bezier(.22,1,.36,1);
+  pointer-events:none;
+}
+.cart-bar.show{transform:translateY(0);pointer-events:auto;}
+.cart-inner{
+  max-width:640px;margin:0 auto;background:#111827;color:#fff;
+  border-radius:20px;padding:12px 16px;display:flex;align-items:center;gap:12px;
+  box-shadow:0 12px 30px rgba(0,0,0,.28);
+}
+.cart-icon{
+  position:relative;width:40px;height:40px;border-radius:14px;
+  background:rgba(255,255,255,.1);display:grid;place-items:center;
+  font-size:18px;flex:0 0 auto;line-height:1;
+}
+.cart-badge{
+  position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;border-radius:999px;
+  background:var(--accent);font-size:10px;font-weight:700;
+  display:grid;place-items:center;padding:0 5px;
+}
+.cart-meta{flex:1;min-width:0;}
+.cart-label{
+  font-size:10px;text-transform:uppercase;letter-spacing:.06em;
+  color:rgba(255,255,255,.5);font-weight:700;margin:0;
+}
+.cart-total{font-size:16px;font-weight:800;margin:2px 0 0;}
+.btn-checkout{
+  background:var(--accent);color:#fff;border:0;font-size:14px;font-weight:700;
+  padding:11px 20px;border-radius:14px;cursor:pointer;transition:transform .1s;
+}
+.btn-checkout:active{transform:scale(.95);}
+
+/* ═══════════════════ MODAL ═══════════════════ */
+.overlay{
+  position:fixed;inset:0;z-index:50;
+  visibility:hidden;opacity:0;
+  transition:opacity .25s,visibility .25s;
+}
+.overlay.open{visibility:visible;opacity:1;}
+.backdrop{position:absolute;inset:0;background:rgba(0,0,0,.5);}
+.sheet{
+  position:absolute;bottom:0;left:0;right:0;background:#fff;
+  border-radius:24px 24px 0 0;max-height:93vh;overflow-y:auto;
+  transform:translateY(100%);transition:transform .32s cubic-bezier(.22,1,.36,1);
+  -webkit-overflow-scrolling:touch;
+}
+.overlay.open .sheet{transform:translateY(0);}
+.sheet-head{
+  position:sticky;top:0;z-index:2;background:#fff;
+  padding:12px 20px;border-bottom:1px solid #F3F4F6;
+  border-radius:24px 24px 0 0;
+}
+.grabber{width:40px;height:4px;border-radius:999px;background:#E5E7EB;margin:0 auto 12px;}
+.sheet-title-row{display:flex;align-items:center;justify-content:space-between;}
+.sheet-title{font-size:17px;font-weight:800;margin:0;}
+.close-btn{
+  width:36px;height:36px;border-radius:999px;background:#F3F4F6;border:0;
+  color:#6B7280;font-size:14px;font-weight:700;cursor:pointer;line-height:1;
+}
+.sheet-body{padding:16px 20px 32px;display:flex;flex-direction:column;gap:20px;}
+
+.sec-label{
+  font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--soft);margin:0 0 8px;
+}
+
+/* checkout item rows */
+.ci-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 0;border-bottom:1px solid #F3F4F6;
+}
+.ci-row:last-child{border-bottom:0;}
+.ci-thumb{
+  width:32px;height:32px;border-radius:10px;display:grid;place-items:center;
+  font-size:16px;flex:0 0 auto;line-height:1;
+}
+.ci-meta{flex:1;min-width:0;}
+.ci-name{font-size:13px;font-weight:600;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ci-sub{font-size:11px;color:var(--muted);margin:2px 0 0;}
+.ci-price{font-size:13px;font-weight:700;white-space:nowrap;}
+.ci-ctrl{display:flex;align-items:center;gap:5px;flex:0 0 auto;}
+.ci-ctrl button{
+  width:24px;height:24px;border-radius:999px;border:0;font-size:14px;font-weight:700;
+  line-height:1;cursor:pointer;display:grid;place-items:center;transition:transform .1s;
+}
+.ci-ctrl button:active{transform:scale(.88);}
+.ci-dec{background:#F3F4F6;color:#374151;}
+.ci-add{background:var(--accent);color:#fff;}
+
+/* form fields */
+.field{margin-bottom:12px;}
+.field:last-child{margin-bottom:0;}
+.field-label{display:block;font-size:12px;font-weight:600;color:#4B5563;margin-bottom:6px;}
+.input,.select,.textarea{
+  width:100%;border:1px solid var(--line);background:#F9FAFB;
+  border-radius:14px;padding:12px 14px;font-size:15px;color:var(--ink);
+  outline:none;transition:border-color .15s,background .15s;
+}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--accent);background:#fff;}
+.textarea{resize:none;min-height:66px;line-height:1.45;}
+.select{
+  appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B7280' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;
+}
+
+/* payment buttons */
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.pay-btn{
+  border:2px solid #E5E7EB;background:#fff;border-radius:14px;padding:12px;
+  font-size:13px;font-weight:700;text-align:left;cursor:pointer;
+  line-height:1.4;color:var(--ink);transition:all .15s;
+}
+
+/* bank panel */
+.bank-panel{background:#F9FAFB;border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px;}
+.bank-label{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0;}
+.bank-name{font-size:14px;font-weight:700;margin:6px 0 0;}
+.bank-acctname{font-size:13px;color:var(--muted);margin:2px 0 0;}
+.bank-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;}
+.bank-num{font-size:20px;font-weight:800;letter-spacing:.08em;}
+.copy-btn{
+  flex:0 0 auto;border:0;border-radius:12px;background:var(--accent);color:#fff;
+  font-size:11px;font-weight:700;padding:9px 12px;cursor:pointer;transition:transform .1s;
+}
+.copy-btn:active{transform:scale(.94);}
+.bank-note{font-size:11px;color:#6B7280;line-height:1.45;margin:10px 0 0;}
+
+/* totals */
+.totals{background:#F9FAFB;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;font-size:14px;}
+.totals-row{display:flex;justify-content:space-between;align-items:center;}
+.totals-row .k{color:var(--muted);}
+.totals-row .v{font-weight:600;}
+.totals-row.grand{border-top:1px solid var(--line);padding-top:10px;margin-top:4px;}
+.totals-row.grand .k{font-weight:800;color:var(--ink);}
+.totals-row.grand .v{font-weight:800;color:var(--accent);font-size:17px;}
+
+/* big buttons */
+.btn-primary{
+  width:100%;border:0;border-radius:18px;background:var(--accent);color:#fff;
+  font-size:15px;font-weight:800;padding:16px;cursor:pointer;
+  box-shadow:0 8px 20px rgba(0,0,0,.12);transition:transform .1s;
+}
+.btn-primary:active{transform:scale(.98);}
+.btn-outline{
+  width:100%;border:2px solid var(--accent);background:#fff;color:var(--accent);
+  border-radius:18px;font-size:14px;font-weight:700;padding:14px;cursor:pointer;
+  transition:transform .1s;
+}
+.btn-outline:active{transform:scale(.98);}
+
+/* receipt */
+.receipt-sec{display:flex;flex-direction:column;gap:12px;padding-bottom:8px;}
+.receipt-img{width:100%;border-radius:18px;border:1px solid var(--line);}
+.wa-fallback{
+  display:block;text-align:center;font-size:13px;color:var(--muted);
+  text-decoration:underline;padding:4px 0;
+}
+
+/* ═══════════════════ TOAST ═══════════════════ */
+.toast{
+  position:fixed;top:16px;left:50%;transform:translate(-50%,-8px);z-index:60;
+  background:#111827;color:#fff;font-size:13px;font-weight:600;
+  padding:10px 18px;border-radius:999px;white-space:nowrap;
+  box-shadow:0 10px 25px rgba(0,0,0,.25);
+  opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<header class="header">
+  <div class="wrap">
+    <div class="brand-row">
+      <div class="brand-logo" id="brandInitial">C</div>
+      <div style="min-width:0">
+        <h1 class="brand-name" id="brandName">Brand</h1>
+        <p class="brand-tag" id="tagline">Tagline</p>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <span class="search-ico">🔍</span>
+      <input id="search" class="search" type="search" placeholder="Search menu…" />
+    </div>
+
+    <div id="catPills" class="pills"></div>
+  </div>
+</header>
+
+<!-- ══════════════ PRODUCT GRID ══════════════ -->
+<main class="wrap">
+  <div id="grid" class="grid"></div>
+
+  <div id="emptyState" class="empty hidden">
+    <p class="empty-emoji">🍽️</p>
+    <p class="empty-title">Nothing found</p>
+    <p class="empty-sub">Try another category or search word.</p>
+  </div>
+
+  <p class="footnote">Powered by <span id="footBrand">ChopBox</span> · Order in 3 taps</p>
+</main>
+
+<!-- ══════════════ STICKY CART BAR ══════════════ -->
+<div id="cartBar" class="cart-bar">
+  <div class="cart-inner">
+    <div class="cart-icon">
+      🛒
+      <span id="cartCount" class="cart-badge">0</span>
+    </div>
+    <div class="cart-meta">
+      <p class="cart-label">Total</p>
+      <p id="cartTotal" class="cart-total">₦0</p>
+    </div>
+    <button id="openCheckout" class="btn-checkout">Checkout</button>
+  </div>
+</div>
+
+<!-- ══════════════ CHECKOUT MODAL ══════════════ -->
+<div id="checkoutOverlay" class="overlay">
+  <div id="checkoutBackdrop" class="backdrop"></div>
+
+  <div id="checkoutPanel" class="sheet">
+    <div class="sheet-head">
+      <div class="grabber"></div>
+      <div class="sheet-title-row">
+        <h2 class="sheet-title">Checkout</h2>
+        <button id="closeCheckout" class="close-btn">✕</button>
+      </div>
+    </div>
+
+    <div class="sheet-body">
+
+      <!-- Order items -->
+      <section>
+        <p class="sec-label">Your Order</p>
+        <div id="checkoutItems"></div>
+      </section>
+
+      <!-- Customer details -->
+      <section>
+        <p class="sec-label">Delivery Details</p>
+
+        <div class="field">
+          <label class="field-label" for="fName">Full Name *</label>
+          <input id="fName" class="input" type="text" autocomplete="name" placeholder="e.g. Ada Obi" />
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="fPhone">Phone Number *</label>
+          <input id="fPhone" class="input" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 0803 123 4567" />
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="fAddress">Delivery Address</label>
+          <textarea id="fAddress" class="textarea" rows="2" placeholder="House number, street, landmark…"></textarea>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="fZone">Delivery Zone *</label>
+          <select id="fZone" class="select"></select>
+        </div>
+      </section>
+
+      <!-- Payment -->
+      <section>
+        <p class="sec-label">Payment Method</p>
+
+        <div class="pay-grid">
+          <button class="pay-btn" data-pay="Bank Transfer">🏦<br>Bank Transfer</button>
+          <button class="pay-btn" data-pay="Pay on Delivery">🚚<br>Pay on Delivery</button>
+        </div>
+
+        <div id="bankPanel" class="bank-panel">
+          <p class="bank-label">Transfer To</p>
+          <p id="bankName" class="bank-name"></p>
+          <p id="acctName" class="bank-acctname"></p>
+          <div class="bank-row">
+            <span id="acctNum" class="bank-num"></span>
+            <button id="copyAcct" class="copy-btn">Copy Account Number</button>
+          </div>
+          <p class="bank-note">Send payment, then share your receipt on WhatsApp so we can confirm your order.</p>
+        </div>
+      </section>
+
+      <!-- Totals -->
+      <section class="totals">
+        <div class="totals-row">
+          <span class="k">Subtotal</span>
+          <span id="sumSubtotal" class="v">₦0</span>
+        </div>
+        <div class="totals-row">
+          <span class="k">Delivery</span>
+          <span id="sumDelivery" class="v">₦0</span>
+        </div>
+        <div class="totals-row grand">
+          <span class="k">Total</span>
+          <span id="sumTotal" class="v">₦0</span>
+        </div>
+      </section>
+
+      <!-- Send -->
+      <button id="sendOrder" class="btn-primary">Send Order to WhatsApp</button>
+
+      <!-- Receipt -->
+      <section id="receiptSection" class="receipt-sec hidden">
+        <p class="sec-label">Your Receipt</p>
+        <img id="receiptImg" class="receipt-img" alt="Order receipt" />
+        <button id="downloadReceipt" class="btn-outline">⬇ Download Receipt</button>
+        <a id="waFallback" class="wa-fallback" href="#" target="_blank" rel="noopener">
+          WhatsApp didn't open? Tap here to retry
+        </a>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ TOAST ══════════════ -->
+<div id="toast" class="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   ⚙️  STORE CONFIG — EDIT THIS BLOCK ONLY
+   Everything about the shop lives here. Change the values, commit,
+   and your site updates in ~60 seconds.
+   ══════════════════════════════════════════════════════════════════ */
+const STORE_CONFIG = {
+
+  /* ---- Brand ---- */
+  brandName: "Test Bakery",
+  tagline: "Fresh cakes & pastries — Lagos",
+  accentColor: "#E63946",              // hex colour used for buttons & highlights
+  whatsappNumber: "2348012345678",     // format: 234XXXXXXXXXX (no +, no spaces)
+
+  /* ---- Bank transfer details ---- */
+  bankDetails: {
+    bankName: "GTB",
+    accountName: "Test Bakery Ltd",
+    accountNumber: "0123456789"
+  },
+
+  /* ---- Delivery zones (fee in Naira, 0 = free/pickup) ---- */
+  deliveryZones: [
+    { name: "Pickup",   fee: 0 },
+    { name: "Mainland", fee: 3500 },
+    { name: "Island",   fee: 5000 }
+  ],
+
+  /* ---- Category filter pills (first one should be "All") ---- */
+  categories: ["All", "Cakes", "Pastries", "Drinks"],
+
+  /* ---- Products ----
+     image: ""  → shows a nice emoji card (change emoji to taste)
+     image: "https://…" or "images/cake.jpg" → shows your real photo
+  */
+  products: [
+    { id: "p1", name: "Chocolate Cake", category: "Cakes", price: 22000,
+      desc: "rich fudge frosting", emoji: "🍫", image: "", inStock: true },
+
+    { id: "p2", name: "Red Velvet", category: "Cakes", price: 24000,
+      desc: "cream cheese", emoji: "🎂", image: "", inStock: true },
+
+    { id: "p3", name: "Meat Pie (6)", category: "Pastries", price: 7000,
+      desc: "beef & potato", emoji: "🥧", image: "", inStock: true },
+
+    { id: "p4", name: "Puff Puff (30)", category: "Pastries", price: 6500,
+      desc: "golden & fluffy", emoji: "🥟", image: "", inStock: true },
+
+    { id: "p5", name: "Chapman (1L)", category: "Drinks", price: 3500,
+      desc: "chilled citrus", emoji: "🍹", image: "", inStock: true },
+
+    { id: "p6", name: "Zobo (1L)", category: "Drinks", price: 2500,
+      desc: "hibiscus & ginger", emoji: "🥤", image: "", inStock: true }
+  ]
+};
+/* ══════════════════ END OF STORE CONFIG ══════════════════ */
+
+
+(function () {
+  "use strict";
+
+  const CFG = STORE_CONFIG;
+  const A = CFG.accentColor;
+
+  /* ---------- theme ---------- */
+  document.documentElement.style.setProperty("--accent", A);
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", A);
+  document.getElementById("brandName").textContent = CFG.brandName;
+  document.getElementById("tagline").textContent = CFG.tagline;
+  document.getElementById("brandInitial").textContent = (CFG.brandName || "S").trim().charAt(0).toUpperCase();
+  document.getElementById("footBrand").textContent = CFG.brandName;
+  document.title = CFG.brandName + " — Order Online";
+
+  /* ---------- tiny helpers ---------- */
+  const $ = id => document.getElementById(id);
+  const money = n => "₦" + Math.round(n).toLocaleString("en-NG");
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
+    c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function hexA(hex, a) {
+    let h = String(hex).replace("#", "");
+    if (h.length === 3) h = h.split("").map(c => c + c).join("");
+    const r = parseInt(h.slice(0, 2), 16) || 0;
+    const g = parseInt(h.slice(2, 4), 16) || 0;
+    const b = parseInt(h.slice(4, 6), 16) || 0;
+    return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+  }
+
+  function truncate(s, n) {
+    s = String(s);
+    return s.length > n ? s.slice(0, n - 1) + "…" : s;
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  /* ---------- product visual helpers ---------- */
+  const PALETTE = [
+    ["#FFF1F2", "#FFE4E6"], ["#FFF7ED", "#FFEDD5"], ["#FEFCE8", "#FEF9C3"],
+    ["#F0FDF4", "#DCFCE7"], ["#EFF6FF", "#DBEAFE"], ["#F5F3FF", "#EDE9FE"],
+    ["#FDF2F8", "#FCE7F3"], ["#ECFEFF", "#CFFAFE"]
+  ];
+  function gradientFor(p) {
+    let h = 0;
+    const s = String(p.id) + String(p.name);
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    const c = PALETTE[h % PALETTE.length];
+    return "linear-gradient(140deg," + c[0] + "," + c[1] + ")";
+  }
+
+  /* ---------- state ---------- */
+  let cart = {};                    // { productId: qty }
+  let activeCat = CFG.categories[0] || "All";
+  let paymentMethod = "Bank Transfer";
+  let receiptDataUrl = null;
+  let lastWaUrl = "#";
+
+  const PRODUCT_MAP = {};
+  CFG.products.forEach(p => { PRODUCT_MAP[p.id] = p; });
+
+  function productById(id) { return PRODUCT_MAP[id]; }
+
+  function cartItems() {
+    return Object.keys(cart)
+      .filter(id => cart[id] > 0 && PRODUCT_MAP[id])
+      .map(id => Object.assign({}, PRODUCT_MAP[id], { qty: cart[id] }));
+  }
+  function cartCount() { return cartItems().reduce((s, it) => s + it.qty, 0); }
+  function cartSubtotal() { return cartItems().reduce((s, it) => s + it.price * it.qty, 0); }
+
+  /* ══════════════ RENDER: CATEGORY PILLS ══════════════ */
+  function renderPills() {
+    const wrap = $("catPills");
+    wrap.innerHTML = CFG.categories.map(c => {
+      const on = c === activeCat;
+      return '<button class="pill' + (on ? " on" : "") + '" data-cat="' + esc(c) + '">' + esc(c) + "</button>";
+    }).join("");
+  }
+
+  /* ══════════════ RENDER: PRODUCT GRID ══════════════ */
+  function ctrlHtml(p) {
+    const qty = cart[p.id] || 0;
+    if (!p.inStock) return '<span class="soldout-txt">Sold out</span>';
+    if (qty === 0) {
+      return '<button class="add-btn" data-act="add" data-id="' + p.id + '">+</button>';
+    }
+    return '<div class="qty">' +
+      '<button class="qty-btn" data-act="dec" data-id="' + p.id + '">−</button>' +
+      '<span class="qty-val">' + qty + '</span>' +
+      '<button class="qty-btn plus" data-act="add" data-id="' + p.id + '">+</button>' +
+      '</div>';
+  }
+
+  function productCard(p) {
+    const visual = p.image
+      ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy" />'
+      : '<div style="width:100%;height:100%;display:grid;place-items:center;background:' + gradientFor(p) + '">' + (p.emoji || "🍽️") + "</div>";
+
+    return '<article class="card">' +
+        '<div class="thumb">' + visual +
+          (p.inStock ? "" : '<div class="soldout"><span>Sold out</span></div>') +
+        "</div>" +
+        '<div class="card-body">' +
+          '<h3 class="p-name">' + esc(p.name) + "</h3>" +
+          '<p class="p-desc">' + esc(p.desc || "") + "</p>" +
+          '<div class="p-row">' +
+            '<span class="p-price">' + money(p.price) + "</span>" +
+            '<div data-ctrl="' + p.id + '">' + ctrlHtml(p) + "</div>" +
+          "</div>" +
+        "</div>" +
+      "</article>";
+  }
+
+  function renderProducts() {
+    const q = ($("search").value || "").trim().toLowerCase();
+    const list = CFG.products.filter(p => {
+      const catOk = activeCat === "All" || p.category === activeCat;
+      const qOk = !q ||
+        String(p.name).toLowerCase().indexOf(q) > -1 ||
+        String(p.desc || "").toLowerCase().indexOf(q) > -1 ||
+        String(p.category).toLowerCase().indexOf(q) > -1;
+      return catOk && qOk;
+    });
+
+    $("grid").innerHTML = list.map(productCard).join("");
+    $("emptyState").classList.toggle("hidden", list.length > 0);
+  }
+
+  function refreshControls() {
+    document.querySelectorAll("[data-ctrl]").forEach(el => {
+      const p = productById(el.getAttribute("data-ctrl"));
+      if (p) el.innerHTML = ctrlHtml(p);
+    });
+  }
+
+  /* ══════════════ CART BAR ══════════════ */
+  function updateCartBar() {
+    const n = cartCount();
+    $("cartCount").textContent = n;
+    $("cartTotal").textContent = money(cartSubtotal());
+    $("cartBar").classList.toggle("show", n > 0);
+  }
+
+  /* ══════════════ CART MUTATIONS ══════════════ */
+  function addToCart(id) {
+    const p = productById(id);
+    if (!p || !p.inStock) return;
+    cart[id] = (cart[id] || 0) + 1;
+    afterCartChange();
+  }
+  function decFromCart(id) {
+    if (!cart[id]) return;
+    cart[id]--;
+    if (cart[id] <= 0) delete cart[id];
+    afterCartChange();
+  }
+  function afterCartChange() {
+    refreshControls();
+    updateCartBar();
+    if ($("checkoutOverlay").classList.contains("open")) {
+      if (cartCount() === 0) { closeCheckout(); }
+      else { renderCheckoutItems(); updateTotals(); }
+    }
+  }
+
+  /* ══════════════ CHECKOUT ══════════════ */
+  function initZoneSelect() {
+    $("fZone").innerHTML = CFG.deliveryZones.map((z, i) =>
+      '<option value="' + i + '">' + esc(z.name) + " — " +
+      (z.fee === 0 ? "Free" : money(z.fee)) + "</option>"
+    ).join("");
+  }
+
+  function initBank() {
+    $("bankName").textContent = CFG.bankDetails.bankName;
+    $("acctName").textContent = CFG.bankDetails.accountName;
+    $("acctNum").textContent = CFG.bankDetails.accountNumber;
+  }
+
+  function initPayButtons() {
+    document.querySelectorAll(".pay-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        paymentMethod = btn.getAttribute("data-pay");
+        document.querySelectorAll(".pay-btn").forEach(b => {
+          const on = b === btn;
+          b.style.borderColor = on ? A : "#E5E7EB";
+          b.style.backgroundColor = on ? hexA(A, 0.08) : "#ffffff";
+          b.style.color = on ? A : "#111827";
+        });
+        $("bankPanel").classList.toggle("hidden", paymentMethod !== "Bank Transfer");
+      });
+    });
+    document.querySelector('.pay-btn[data-pay="Bank Transfer"]').click();
+  }
+
+  function renderCheckoutItems() {
+    const items = cartItems();
+    $("checkoutItems").innerHTML = items.map(it =>
+      '<div class="ci-row">' +
+        '<div class="ci-thumb" style="background:' + gradientFor(it) + '">' + (it.emoji || "🍽️") + "</div>" +
+        '<div class="ci-meta">' +
+          '<p class="ci-name">' + esc(it.name) + "</p>" +
+          '<p class="ci-sub">' + it.qty + " × " + money(it.price) + "</p>" +
+        "</div>" +
+        '<span class="ci-price">' + money(it.price * it.qty) + "</span>" +
+        '<div class="ci-ctrl">' +
+          '<button class="ci-dec" data-act="dec" data-id="' + it.id + '">−</button>' +
+          '<button class="ci-add" data-act="add" data-id="' + it.id + '">+</button>' +
+        "</div>" +
+      "</div>"
+    ).join("");
+  }
+
+  function updateTotals() {
+    const subtotal = cartSubtotal();
+    const zi = parseInt($("fZone").value, 10) || 0;
+    const zone = CFG.deliveryZones[zi] || { name: "—", fee: 0 };
+    $("sumSubtotal").textContent = money(subtotal);
+    $("sumDelivery").textContent = zone.fee === 0 ? "Free" : money(zone.fee);
+    $("sumTotal").textContent = money(subtotal + zone.fee);
+  }
+
+  function openCheckout() {
+    if (cartCount() === 0) { toast("Add something to your cart first"); return; }
+    renderCheckoutItems();
+    updateTotals();
+    $("receiptSection").classList.add("hidden");
+    $("checkoutOverlay").classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeCheckout() {
+    $("checkoutOverlay").classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  /* ══════════════ WHATSAPP ══════════════ */
+  function waNumber() {
+    let n = String(CFG.whatsappNumber).replace(/\D/g, "");
+    if (n.charAt(0) === "0") n = "234" + n.slice(1);
+    return n;
+  }
+
+  function buildMessage(order) {
+    const L = [];
+    L.push("*NEW ORDER " + order.id + "*");
+    L.push("_" + CFG.brandName + "_");
+    L.push("");
+    order.items.forEach((it, i) => {
+      L.push((i + 1) + ". " + it.name + " × " + it.qty + " — " + money(it.price * it.qty));
+    });
+    L.push("");
+    L.push("Subtotal: " + money(order.subtotal));
+    L.push("Delivery (" + order.zoneName + "): " + money(order.delivery));
+    L.push("*TOTAL: " + money(order.total) + "*");
+    L.push("");
+    L.push("*Name:* " + order.name);
+    L.push("*Phone:* " + order.phone);
+    if (order.address) L.push("*Address:* " + order.address);
+    L.push("*Payment:* " + order.payment);
+    L.push("");
+    L.push("Please confirm my order. Thank you! 🙏");
+    return L.join("\n");
+  }
+
+  /* ══════════════ CANVAS RECEIPT ══════════════ */
+  function wrapText(ctx, text, maxWidth) {
+    const words = String(text).split(/\s+/).filter(Boolean);
+    const lines = [];
+    let cur = "";
+    for (let i = 0; i < words.length; i++) {
+      const test = cur ? cur + " " + words[i] : words[i];
+      if (ctx.measureText(test).width > maxWidth && cur) {
+        lines.push(cur);
+        cur = words[i];
+      } else {
+        cur = test;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines.length ? lines : ["—"];
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function dashedLine(ctx, y, W, PAD) {
+    ctx.save();
+    ctx.strokeStyle = "#E5E7EB";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([9, 9]);
+    ctx.beginPath();
+    ctx.moveTo(PAD, y);
+    ctx.lineTo(W - PAD, y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function buildReceipt(order) {
+    const W = 760, PAD = 46, DPR = 2, MAXH = 2800;
+    const F = (w, s) => w + " " + s + 'px -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+    const ACC = CFG.accentColor;
+    const maxTextW = W - PAD * 2;
+
+    const tmp = document.createElement("canvas");
+    tmp.width = W * DPR;
+    tmp.height = MAXH * DPR;
+    const t = tmp.getContext("2d");
+    t.scale(DPR, DPR);
+    t.textBaseline = "alphabetic";
+    t.fillStyle = "#ffffff";
+    t.fillRect(0, 0, W, MAXH);
+
+    /* pre-wrap item names */
+    t.font = F(600, 18);
+    const blocks = order.items.map(it => ({
+      it: it,
+      lines: wrapText(t, it.name, maxTextW - 140)
+    }));
+
+    let y = 0;
+
+    /* top accent bar */
+    t.fillStyle = ACC;
+    t.fillRect(0, 0, W, 12);
+    y = 12;
+
+    /* brand */
+    y += 66;
+    t.textAlign = "left";
+    t.fillStyle = "#111827";
+    t.font = F(800, 34);
+    t.fillText(CFG.brandName, PAD, y);
+
+    y += 30;
+    t.fillStyle = "#6B7280";
+    t.font = F(400, 16);
+    t.fillText(CFG.tagline, PAD, y);
+
+    /* order id + date */
+    y += 52;
+    t.fillStyle = ACC;
+    t.font = F(800, 26);
+    t.fillText(order.id, PAD, y);
+
+    y += 26;
+    t.fillStyle = "#9CA3AF";
+    t.font = F(400, 15);
+    t.fillText(order.dateStr, PAD, y);
+
+    y += 28;
+    dashedLine(t, y, W, PAD);
+    y += 34;
+
+    /* items */
+    t.fillStyle = "#9CA3AF";
+    t.font = F(800, 13);
+    t.fillText("ORDER ITEMS", PAD, y);
+    y += 32;
+
+    blocks.forEach(b => {
+      b.lines.forEach((ln, i) => {
+        t.textAlign = "left";
+        t.fillStyle = "#111827";
+        t.font = F(600, 18);
+        t.fillText(ln, PAD, y);
+        if (i === 0) {
+          t.textAlign = "right";
+          t.fillText(money(b.it.price * b.it.qty), W - PAD, y);
+        }
+        y += 26;
+      });
+      t.textAlign = "left";
+      t.fillStyle = "#9CA3AF";
+      t.font = F(400, 15);
+      t.fillText(b.it.qty + " × " + money(b.it.price), PAD, y);
+      y += 32;
+    });
+
+    y -= 8;
+    dashedLine(t, y, W, PAD);
+    y += 36;
+
+    /* totals */
+    const row = (label, value) => {
+      t.textAlign = "left";
+      t.font = F(400, 17);
+      t.fillStyle = "#6B7280";
+      t.fillText(label, PAD, y);
+      t.textAlign = "right";
+      t.fillStyle = "#111827";
+      t.font = F(600, 17);
+      t.fillText(value, W - PAD, y);
+      t.textAlign = "left";
+    };
+
+    row("Subtotal", money(order.subtotal));
+    y += 30;
+    row("Delivery — " + truncate(order.zoneName, 24), money(order.delivery));
+    y += 42;
+
+    /* total pill */
+    const pillH = 64;
+    roundRect(t, PAD, y - 6, maxTextW, pillH, 16);
+    t.fillStyle = ACC;
+    t.fill();
+    t.fillStyle = "#ffffff";
+    t.font = F(800, 20);
+    t.textAlign = "left";
+    t.fillText("TOTAL", PAD + 24, y + 36);
+    t.textAlign = "right";
+    t.fillText(money(order.total), W - PAD - 24, y + 36);
+    t.textAlign = "left";
+    y += pillH + 20;
+
+    dashedLine(t, y, W, PAD);
+    y += 34;
+
+    /* customer */
+    t.fillStyle = "#9CA3AF";
+    t.font = F(800, 13);
+    t.fillText("CUSTOMER & DELIVERY", PAD, y);
+    y += 30;
+
+    const info = [
+      ["Customer", order.name],
+      ["Phone", order.phone],
+      ["Address", order.address || "—"],
+      ["Zone", order.zoneName],
+      ["Payment", order.payment]
+    ];
+
+    info.forEach(pair => {
+      t.fillStyle = "#9CA3AF";
+      t.font = F(700, 12);
+      t.fillText(pair[0].toUpperCase(), PAD, y);
+      y += 22;
+      t.fillStyle = "#111827";
+      t.font = F(500, 17);
+      const lines = wrapText(t, pair[1], maxTextW);
+      lines.forEach(ln => {
+        t.fillText(ln, PAD, y);
+        y += 25;
+      });
+      y += 12;
+    });
+
+    y += 4;
+    dashedLine(t, y, W, PAD);
+    y += 36;
+
+    /* footer */
+    t.textAlign = "center";
+    t.fillStyle = "#9CA3AF";
+    t.font = F(400, 15);
+    t.fillText("Thank you for your order!", W / 2, y);
+    y += 26;
+    t.fillStyle = "#D1D5DB";
+    t.font = F(400, 14);
+    t.fillText(CFG.brandName + "  •  " + order.id + "  •  " + money(order.total), W / 2, y);
+    y += 26;
+    t.textAlign = "left";
+
+    const H = Math.min(MAXH, Math.ceil(y + PAD));
+
+    const out = document.createElement("canvas");
+    out.width = W * DPR;
+    out.height = H * DPR;
+    const o = out.getContext("2d");
+    o.drawImage(tmp, 0, 0, W * DPR, H * DPR, 0, 0, W * DPR, H * DPR);
+    return out;
+  }
+
+  /* ══════════════ SEND ORDER ══════════════ */
+  function sendOrder() {
+    const items = cartItems();
+    if (items.length === 0) { toast("Your cart is empty"); return; }
+
+    const name = $("fName").value.trim();
+    const phone = $("fPhone").value.trim();
+    const address = $("fAddress").value.trim();
+    const zi = parseInt($("fZone").value, 10) || 0;
+    const zone = CFG.deliveryZones[zi] || { name: "Pickup", fee: 0 };
+
+    if (name.length < 2) { toast("Please enter your name"); $("fName").focus(); return; }
+    if (phone.replace(/\D/g, "").length < 10) { toast("Please enter a valid phone number"); $("fPhone").focus(); return; }
+    if (zone.fee > 0 && address.length < 5) { toast("Please enter your delivery address"); $("fAddress").focus(); return; }
+
+    const subtotal = items.reduce((s, it) => s + it.price * it.qty, 0);
+    const delivery = zone.fee;
+    const total = subtotal + delivery;
+
+    const now = new Date();
+    const dateStr = now.toLocaleString("en-GB", {
+      day: "2-digit", month: "short", year: "numeric",
+      hour: "2-digit", minute: "2-digit"
+    });
+
+    const order = {
+      id: "#ORD-" + Math.floor(1000 + Math.random() * 9000),
+      dateStr: dateStr,
+      items: items.map(it => ({ name: it.name, qty: it.qty, price: it.price })),
+      subtotal: subtotal,
+      delivery: delivery,
+      total: total,
+      zoneName: zone.name,
+      name: name,
+      phone: phone,
+      address: address,
+      payment: paymentMethod
+    };
+
+    /* 1 — draw the receipt PNG */
+    try {
+      const canvas = buildReceipt(order);
+      receiptDataUrl = canvas.toDataURL("image/png");
+      $("receiptImg").src = receiptDataUrl;
+      $("receiptSection").classList.remove("hidden");
+      $("downloadReceipt").setAttribute("data-filename", "receipt-" + order.id.replace("#", "") + ".png");
+    } catch (err) {
+      console.error("Receipt error:", err);
+      toast("Receipt could not be drawn");
+    }
+
+    /* 2 — open WhatsApp */
+    const url = "https://wa.me/" + waNumber() + "?text=" + encodeURIComponent(buildMessage(order));
+    lastWaUrl = url;
+    $("waFallback").href = url;
+
+    const win = window.open(url, "_blank");
+    if (!win) { window.location.href = url; }
+
+    toast("Order " + order.id + " ready — check WhatsApp");
+
+    /* scroll to receipt */
+    setTimeout(() => {
+      $("receiptSection").scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 250);
+  }
+
+  /* ══════════════ EVENT WIRING ══════════════ */
+  document.addEventListener("click", e => {
+    const actBtn = e.target.closest("[data-act]");
+    if (actBtn) {
+      const id = actBtn.getAttribute("data-id");
+      if (actBtn.getAttribute("data-act") === "add") addToCart(id);
+      else decFromCart(id);
+      return;
+    }
+    const catBtn = e.target.closest("[data-cat]");
+    if (catBtn) {
+      activeCat = catBtn.getAttribute("data-cat");
+      renderPills();
+      renderProducts();
+    }
+  });
+
+  $("search").addEventListener("input", renderProducts);
+  $("openCheckout").addEventListener("click", openCheckout);
+  $("closeCheckout").addEventListener("click", closeCheckout);
+  $("checkoutBackdrop").addEventListener("click", closeCheckout);
+  $("fZone").addEventListener("change", updateTotals);
+  $("sendOrder").addEventListener("click", sendOrder);
+
+  $("copyAcct").addEventListener("click", () => {
+    const num = String(CFG.bankDetails.accountNumber);
+    const done = () => toast("Account number copied");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(num).then(done).catch(() => {
+        fallbackCopy(num);
+        done();
+      });
+    } else {
+      fallbackCopy(num);
+      done();
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+  }
+
+  $("downloadReceipt").addEventListener("click", () => {
+    if (!receiptDataUrl) return;
+    const a = document.createElement("a");
+    a.href = receiptDataUrl;
+    a.download = $("downloadReceipt").getAttribute("data-filename") || "receipt.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && $("checkoutOverlay").classList.contains("open")) {
+      closeCheckout();
+    }
+  });
+
+  /* ══════════════ INIT ══════════════ */
+  renderPills();
+  renderProducts();
+  initZoneSelect();
+  initBank();
+  initPayButtons();
+  updateCartBar();
+})();
+</script>
+</body>
+</html>
